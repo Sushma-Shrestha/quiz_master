@@ -1,121 +1,66 @@
 'use client'
 
 import { useState } from 'react'
-import QuizCard from './components/QuizCard'
-
-// Hardcoded questions for Version 1
-const questionsData = [
-  {
-    id: 1,
-    question: "What is 5 + 7?",
-    options: ["10", "11", "12", "13"],
-    correct_answer: "12"
-  },
-  {
-    id: 2,
-    question: "What is the capital of France?",
-    options: ["Berlin", "Madrid", "Paris", "Rome"],
-    correct_answer: "Paris"
-  },
-  {
-    id: 3,
-    question: "Which planet is known as the Red Planet?",
-    options: ["Venus", "Mars", "Jupiter", "Saturn"],
-    correct_answer: "Mars"
-  },
-  {
-    id: 4,
-    question: "What is 8 × 3?",
-    options: ["21", "24", "28", "32"],
-    correct_answer: "24"
-  },
-  {
-    id: 5,
-    question: "Who painted the Mona Lisa?",
-    options: ["Van Gogh", "Da Vinci", "Picasso", "Rembrandt"],
-    correct_answer: "Da Vinci"
-  }
-]
+import { useRouter } from 'next/navigation'
 
 export default function Home() {
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [score, setScore] = useState(0)  // ← From score-tracker branch
-  const [quizFinished, setQuizFinished] = useState(false)
-
-  const handleAnswer = (isCorrect: boolean) => {
-    // ← From score-tracker branch
-    if (isCorrect) {
-      setScore(prev => prev + 1)
+  const router = useRouter()
+  
+  const topics = [
+    { 
+      id: 'math', 
+      name: 'Mathematics', 
+      emoji: '🔢', 
+      color: 'from-blue-500 to-blue-600',
+      description: 'Test your math skills with arithmetic and algebra!'
+    },
+    { 
+      id: 'history', 
+      name: 'History', 
+      emoji: '📜', 
+      color: 'from-amber-500 to-amber-600',
+      description: 'Journey through time with historical events!'
     }
-    
-    if (currentIndex < questionsData.length - 1) {
-      setCurrentIndex(prev => prev + 1)
-    } else {
-      setQuizFinished(true)
-    }
-  }
-
-  const restartQuiz = () => {
-    setCurrentIndex(0)
-    setScore(0) 
-    setQuizFinished(false)
-  }
-
-  if (quizFinished) {
-    const percentage = Math.round((score / questionsData.length) * 100)
-    
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl p-8 text-center border border-gray-100">
-            <div className="text-6xl mb-4">
-              {score >= 4 ? '🏆' : score >= 2 ? '👍' : '📚'}
-            </div>
-            <h2 className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
-            
-            {/* ← Score display from score-tracker */}
-            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 my-6">
-              <p className="text-sm text-gray-600 mb-2">Your Score</p>
-              <p className="text-5xl font-bold text-blue-600">{score} / {questionsData.length}</p>
-              <p className="text-lg text-gray-700 mt-2">{percentage}%</p>
-            </div>
-            
-            <button
-              onClick={restartQuiz}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
-            >
-              Play Again
-            </button>
-          </div>
-        </div>
-      </div>
-    )
-  }
+  ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-8 px-4">
-      <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold text-center text-gray-800 mb-8">
-          📝 Quiz Master
-        </h1>
-        
-        <div className="bg-white rounded-xl shadow-md p-4 mb-6 border border-gray-100">
-          <div className="flex justify-between items-center">
-            <span className="text-gray-600">Current Score:</span>
-            <span className="text-2xl font-bold text-blue-600">{score}</span>
-          </div>
+    <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <header className="bg-white shadow-sm border-b">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            🎯 Quiz Master
+          </h1>
         </div>
-        
+      </header>
 
-        <QuizCard
-          question={questionsData[currentIndex].question}
-          options={questionsData[currentIndex].options}
-          correctAnswer={questionsData[currentIndex].correct_answer}
-          onAnswer={handleAnswer}
-          questionNumber={currentIndex + 1}
-          totalQuestions={questionsData.length}
-        />
-      </div>
-    </div>
+      <section className="max-w-4xl mx-auto px-4 py-12 text-center">
+        <h2 className="text-4xl font-bold text-gray-800 mb-4">
+          Choose Your Topic
+        </h2>
+        <p className="text-lg text-gray-600 mb-12">
+          Select a topic below to start your quiz!
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {topics.map((topic) => (
+            <button
+              key={topic.id}
+              onClick={() => router.push(`/quiz/${topic.id}`)}
+              className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:scale-105"
+            >
+              <div className={`h-2 bg-gradient-to-r ${topic.color}`} />
+              <div className="p-8">
+                <div className="text-6xl mb-4">{topic.emoji}</div>
+                <h3 className="text-2xl font-bold text-gray-800 mb-2">{topic.name}</h3>
+                <p className="text-gray-600">{topic.description}</p>
+                <div className="mt-6 inline-flex items-center text-blue-600 font-medium group-hover:translate-x-2 transition-transform">
+                  Start Quiz →
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </section>
+    </main>
   )
 }
