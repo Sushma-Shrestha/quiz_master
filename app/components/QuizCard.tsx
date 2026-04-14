@@ -38,7 +38,7 @@ export default function QuizCard({
 
   const getButtonClass = (option: string) => {
     if (!hasAnswered) {
-      return 'w-full p-4 text-left border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all'
+      return 'w-full p-4 text-left border-2 border-gray-200 rounded-xl hover:border-blue-400 hover:bg-blue-50 transition-all cursor-pointer'
     }
     
     if (option === correctAnswer) {
