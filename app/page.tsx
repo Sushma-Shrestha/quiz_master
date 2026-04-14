@@ -39,10 +39,15 @@ const questionsData = [
 
 export default function Home() {
   const [currentIndex, setCurrentIndex] = useState(0)
+  const [score, setScore] = useState(0)  // ← From score-tracker branch
   const [quizFinished, setQuizFinished] = useState(false)
-  const [loading, setLoading] = useState(false)
 
   const handleAnswer = (isCorrect: boolean) => {
+    // ← From score-tracker branch
+    if (isCorrect) {
+      setScore(prev => prev + 1)
+    }
+    
     if (currentIndex < questionsData.length - 1) {
       setCurrentIndex(prev => prev + 1)
     } else {
@@ -52,28 +57,32 @@ export default function Home() {
 
   const restartQuiz = () => {
     setCurrentIndex(0)
+    setScore(0) 
     setQuizFinished(false)
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    )
-  }
-
   if (quizFinished) {
+    const percentage = Math.round((score / questionsData.length) * 100)
+    
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
         <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
-            <div className="text-6xl mb-4">🎉</div>
-            <h2 className="text-3xl font-bold text-gray-800 mb-4">Quiz Complete!</h2>
-            <p className="text-gray-600 mb-6">You've completed all questions!</p>
+          <div className="bg-white rounded-2xl shadow-xl p-8 text-center border border-gray-100">
+            <div className="text-6xl mb-4">
+              {score >= 4 ? '🏆' : score >= 2 ? '👍' : '📚'}
+            </div>
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
+            
+            {/* ← Score display from score-tracker */}
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 my-6">
+              <p className="text-sm text-gray-600 mb-2">Your Score</p>
+              <p className="text-5xl font-bold text-blue-600">{score} / {questionsData.length}</p>
+              <p className="text-lg text-gray-700 mt-2">{percentage}%</p>
+            </div>
+            
             <button
               onClick={restartQuiz}
-              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
             >
               Play Again
             </button>
@@ -90,6 +99,14 @@ export default function Home() {
           📝 Quiz Master
         </h1>
         
+        <div className="bg-white rounded-xl shadow-md p-4 mb-6 border border-gray-100">
+          <div className="flex justify-between items-center">
+            <span className="text-gray-600">Current Score:</span>
+            <span className="text-2xl font-bold text-blue-600">{score}</span>
+          </div>
+        </div>
+        
+
         <QuizCard
           question={questionsData[currentIndex].question}
           options={questionsData[currentIndex].options}
