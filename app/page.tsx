@@ -1,20 +1,8 @@
-'use client'
-
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import AuthButton from '../app/components/AuthButton'
-import { createClient } from '@/lib/supabase/client'
-import { useState, useEffect } from 'react'
+import AuthButton from './components/AuthButton'
+import LeaderboardTable from './components/LeaderboardTable'
 
 export default function Home() {
-
-  const [user, setUser] = useState<object | null>(null)
-  const [playerName, setPlayerName] = useState('')
-  const [scoreSaved, setScoreSaved] = useState(false)
-  const supabase = createClient()
-
-  const router = useRouter()
-
   const topics = [
     { 
       id: 'ml', 
@@ -32,66 +20,65 @@ export default function Home() {
     }
   ]
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null)
-    })
-    // fetchQuestions()
-  }, [])
-
-
-
-
-
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      {/* Header */}
       <header className="bg-white shadow-sm border-b">
-        <div className="max-w-6xl mx-auto px-4 py-4">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-            🎯 Quiz Master
+            🎯 QuizMaster
           </h1>
           <AuthButton />
         </div>
-        <Link href="/leaderboard" className="text-blue-600 hover:underline">
-          View Leaderboard →
-        </Link>
       </header>
 
+      {/* Hero Section */}
       <section className="max-w-4xl mx-auto px-4 py-12 text-center">
         <h2 className="text-4xl font-bold text-gray-800 mb-4">
-          Choose Your Topic
+          Choose Your Challenge
         </h2>
         <p className="text-lg text-gray-600 mb-12">
-          Select a topic below to start your quiz!
+          Select a topic below to start your quiz journey!
         </p>
 
-        <div className="grid md:grid-cols-2 gap-6">
+        {/* Topic Cards */}
+        <div className="grid md:grid-cols-2 gap-6 mb-16">
           {topics.map((topic) => (
-            <button
-              key={topic.id}
-              onClick={() => router.push(`/quiz/${topic.id}`)}
-              className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:scale-105"
-            >
-              <div className={`h-2 bg-gradient-to-r ${topic.color}`} />
-              <div className="p-8">
-                <div className="text-6xl mb-4">{topic.emoji}</div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-2">{topic.name}</h3>
-                <p className="text-gray-600">{topic.description}</p>
-                <div className="mt-6 inline-flex items-center text-blue-600 font-medium group-hover:translate-x-2 transition-transform">
-                  Start Quiz →
+            <Link key={topic.id} href={`/quiz/${topic.id}`}>
+              <div className="group bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden border border-gray-100 hover:scale-105 cursor-pointer">
+                <div className={`h-2 bg-gradient-to-r ${topic.color}`} />
+                <div className="p-8">
+                  <div className="text-6xl mb-4">{topic.emoji}</div>
+                  <h3 className="text-2xl font-bold text-gray-800 mb-2">{topic.name}</h3>
+                  <p className="text-gray-600">{topic.description}</p>
+                  <div className="mt-6 inline-flex items-center text-blue-600 font-medium group-hover:translate-x-2 transition-transform">
+                    Start Quiz →
+                  </div>
                 </div>
               </div>
-            </button>
+            </Link>
           ))}
-          
+        </div>
 
-
-          {!user && (
-            <p className="text-gray-500 mb-4">Login to save your score!</p>
-          )}
-
+        {/* Leaderboard Section */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-2xl font-bold text-gray-800">🏆 Global Leaderboard</h3>
+            <Link 
+              href="/leaderboard" 
+              className="text-blue-600 hover:text-blue-700 font-medium"
+            >
+              View All →
+            </Link>
+          </div>
+          <LeaderboardTable />
         </div>
       </section>
+
+      {/* Footer */}
+      <footer className="text-center py-8 text-gray-500 text-sm">
+        <p>QuizMaster - Test your knowledge across multiple topics!</p>
+      </footer>
     </main>
   )
 }

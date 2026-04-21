@@ -1,7 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextRequest, NextResponse } from 'next/server'
 
-// PUBLIC: Get leaderboard scores
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const topic = searchParams.get('topic')
@@ -14,7 +13,7 @@ export async function GET(request: NextRequest) {
     .order('score', { ascending: false })
     .limit(10)
   
-  if (topic && topic !== 'All') {
+  if (topic) {
     query = query.eq('topic', topic)
   }
   
@@ -41,7 +40,12 @@ export async function POST(request: NextRequest) {
   
   const { data, error } = await supabase
     .from('leaderboard')
-    .insert([{ user_id: user.id, player_name: playerName, score, topic }])
+    .insert([{ 
+      user_id: user.id, 
+      player_name: playerName, 
+      score, 
+      topic 
+    }])
     .select()
   
   if (error) {

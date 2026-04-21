@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Quiz Master - Test Your Knowledge",
-  description: "A dynamic quiz app with multiple topics. Challenge yourself with math and history questions!",
+  title: "QuizMaster - Dynamic Quiz App",
+  description: "Test your knowledge across multiple topics!",
 };
 
 export default function RootLayout({
