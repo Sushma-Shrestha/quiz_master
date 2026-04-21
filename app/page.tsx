@@ -1,27 +1,47 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
+import AuthButton from '../app/components/AuthButton'
+import { createClient } from '@/lib/supabase/client'
+import { useState, useEffect } from 'react'
 
 export default function Home() {
+
+  const [user, setUser] = useState<object | null>(null)
+  const [playerName, setPlayerName] = useState('')
+  const [scoreSaved, setScoreSaved] = useState(false)
+  const supabase = createClient()
+
   const router = useRouter()
-  
+
   const topics = [
     { 
-      id: 'math', 
-      name: 'Mathematics', 
-      emoji: '🔢', 
-      color: 'from-blue-500 to-blue-600',
-      description: 'Test your math skills with arithmetic and algebra!'
+      id: 'ml', 
+      name: 'Machine Learning', 
+      emoji: '🤖', 
+      color: 'from-purple-500 to-pink-600',
+      description: 'Test your knowledge of AI, neural networks, and ML concepts!'
     },
     { 
-      id: 'history', 
-      name: 'History', 
-      emoji: '📜', 
-      color: 'from-amber-500 to-amber-600',
-      description: 'Journey through time with historical events!'
+      id: 'cs', 
+      name: 'Computer Science', 
+      emoji: '💻', 
+      color: 'from-blue-500 to-cyan-600',
+      description: 'Core CS fundamentals: algorithms, data structures, and programming!'
     }
   ]
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+    })
+    // fetchQuestions()
+  }, [])
+
+
+
+
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -30,7 +50,11 @@ export default function Home() {
           <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
             🎯 Quiz Master
           </h1>
+          <AuthButton />
         </div>
+        <Link href="/leaderboard" className="text-blue-600 hover:underline">
+          View Leaderboard →
+        </Link>
       </header>
 
       <section className="max-w-4xl mx-auto px-4 py-12 text-center">
@@ -59,6 +83,13 @@ export default function Home() {
               </div>
             </button>
           ))}
+          
+
+
+          {!user && (
+            <p className="text-gray-500 mb-4">Login to save your score!</p>
+          )}
+
         </div>
       </section>
     </main>
