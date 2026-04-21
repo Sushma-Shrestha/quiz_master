@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import QuizCard from '@/app/components/QuizCard'
+import Timer from '@/app/components/Timer'
 
 interface Question {
   id: number
@@ -22,6 +23,7 @@ export default function QuizPage() {
   const [score, setScore] = useState(0)
   const [quizFinished, setQuizFinished] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [timerKey, setTimerKey] = useState(0)
 
   const topicNames: Record<string, string> = {
     math: 'Mathematics',
@@ -50,6 +52,7 @@ export default function QuizPage() {
 
     if (currentIndex < questions.length - 1) {
       setCurrentIndex(prev => prev + 1)
+      setTimerKey(prev => prev + 1)
     } else {
       setQuizFinished(true)
     }
@@ -61,6 +64,14 @@ export default function QuizPage() {
     setQuizFinished(false)
     fetchQuestions()
   }
+
+  const handleTimeUp = () => {
+  if (currentIndex < questions.length - 1) {
+    setCurrentIndex(prev => prev + 1)
+  } else {
+    setQuizFinished(true)
+  }
+}
 
   if (loading) {
     return (
@@ -125,6 +136,16 @@ export default function QuizPage() {
           <div className="w-20"></div>
         </div>
 
+        {/* Timer Component */}
+        <div className="bg-white rounded-xl shadow-md p-4 mb-4 border border-gray-100">
+          <Timer 
+            seconds={30} 
+            onTimeUp={handleTimeUp} 
+            resetKey={timerKey}
+          />
+        </div>
+
+        {/* Score Display */}
         <div className="bg-white rounded-xl shadow-md p-4 mb-6 border border-gray-100">
           <div className="flex justify-between items-center">
             <span className="text-gray-600">Current Score:</span>
