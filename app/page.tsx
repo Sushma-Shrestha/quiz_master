@@ -99,6 +99,12 @@ export default function Home() {
               </button>
             </div>
           )}
+
+
+          {!user && (
+            <p className="text-gray-500 mb-4">Login to save your score!</p>
+          )}
+
         </div>
       </section>
     </main>
