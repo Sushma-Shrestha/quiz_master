@@ -90,6 +90,15 @@ export default function Home() {
               </div>
             </button>
           ))}
+          {user && !scoreSaved && (
+            <div className="mb-4">
+              <input type="text" value={playerName} onChange={(e) => setPlayerName(e.target.value)}
+                placeholder="Your name" className="px-4 py-2 border rounded-lg mr-2" />
+              <button onClick={saveScore} className="px-4 py-2 bg-green-600 text-white rounded-lg">
+                Save Score
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </main>
