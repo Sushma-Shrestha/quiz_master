@@ -1,27 +1,44 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { useState, useEffect } from 'react'
 
 export default function Home() {
+
+  const [user, setUser] = useState<object | null>(null)
+  const [playerName, setPlayerName] = useState('')
+  const [scoreSaved, setScoreSaved] = useState(false)
+  const supabase = createClient()
+
   const router = useRouter()
-  
+
   const topics = [
-    { 
-      id: 'math', 
-      name: 'Mathematics', 
-      emoji: '🔢', 
+    {
+      id: 'math',
+      name: 'Mathematics',
+      emoji: '🔢',
       color: 'from-blue-500 to-blue-600',
       description: 'Test your math skills with arithmetic and algebra!'
     },
-    { 
-      id: 'history', 
-      name: 'History', 
-      emoji: '📜', 
+    {
+      id: 'history',
+      name: 'History',
+      emoji: '📜',
       color: 'from-amber-500 to-amber-600',
       description: 'Journey through time with historical events!'
     }
   ]
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+    })
+    // fetchQuestions()
+  }, [])
+
+
+
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
