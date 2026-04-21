@@ -215,3 +215,11 @@ body {
   background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
   color: white;
 }
+
+.timer-warning {
+  animation: pulse 1s infinite;
+}
+
+.timer-bar {
+  transition: width 1s linear;
+}
