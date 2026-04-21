@@ -38,6 +38,20 @@ export default function Home() {
   }, [])
 
 
+  const saveScore = async () => {
+    if (!user || !playerName.trim() || scoreSaved) return
+
+    const response = await fetch('/api/leaderboard', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ playerName: playerName.trim(), score, topic })
+    })
+
+    if (response.ok) {
+      setScoreSaved(true)
+    }
+  }
+
 
 
   return (
