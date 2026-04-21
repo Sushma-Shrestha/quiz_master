@@ -33,9 +33,9 @@ export default function QuizPage() {
   const supabase = createClient()
 
   const topicNames: Record<string, string> = {
-    math: 'Mathematics',
-    history: 'History'
-  }
+    ml: 'Machine Learning',
+    cs: 'Computer Science'
+    }
 
   useEffect(() => {
     // Load saved player name from localStorage
@@ -60,7 +60,7 @@ export default function QuizPage() {
     
     if (data.questions) {
       // Shuffle questions and take 5
-      const shuffled = data.questions.sort(() => Math.random() - 0.5).slice(0, 5)
+      const shuffled = data.questions.sort(() => Math.random() - 0.5).slice(0, 10)
       setQuestions(shuffled)
     }
     
