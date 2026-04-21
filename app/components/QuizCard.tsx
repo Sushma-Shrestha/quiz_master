@@ -66,32 +66,30 @@ export default function QuizCard({
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
-        <h2 className="text-2xl font-bold text-gray-800 mb-8">{question}</h2>
+      <h2 className="text-2xl font-bold text-gray-800 mb-8">{question}</h2>
 
-        <div className="space-y-3">
-          {options.map((option, index) => (
-            <button
-              key={index}
-              onClick={() => handleOptionClick(option)}
-              className={getButtonClass(option)}
-              disabled={hasAnswered}
-            >
-              <span className="font-medium">{String.fromCharCode(65 + index)}.</span> {option}
-            </button>
-          ))}
-        </div>
-
-        {hasAnswered && (
-          <div className={`mt-4 p-4 rounded-lg text-center font-medium ${
-            selectedOption === correctAnswer 
-              ? 'bg-green-100 text-green-800' 
-              : 'bg-red-100 text-red-800'
-          }`}>
-            {selectedOption === correctAnswer ? '✅ Correct!' : `❌ Incorrect. The correct answer is: ${correctAnswer}`}
-          </div>
-        )}
+      <div className="space-y-3">
+        {options.map((option, index) => (
+          <button
+            key={index}
+            onClick={() => handleOptionClick(option)}
+            className={getButtonClass(option)}
+            disabled={hasAnswered}
+          >
+            <span className="font-medium">{String.fromCharCode(65 + index)}.</span> {option}
+          </button>
+        ))}
       </div>
+
+      {hasAnswered && (
+        <div className={`mt-4 p-4 rounded-lg text-center font-medium ${
+          selectedOption === correctAnswer 
+            ? 'bg-green-100 text-green-800' 
+            : 'bg-red-100 text-red-800'
+        }`}>
+          {selectedOption === correctAnswer ? '✅ Correct!' : `❌ Incorrect. The correct answer is: ${correctAnswer}`}
+        </div>
+      )}
     </div>
   )
 }
