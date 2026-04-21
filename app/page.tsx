@@ -2,7 +2,8 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import AuthButton from '@/app/components/AuthButton'
+import Link from 'next/link'
+import AuthButton from '../app/components/AuthButton'
 
 export default function Home() {
   const router = useRouter()
@@ -33,6 +34,9 @@ export default function Home() {
           </h1>
           <AuthButton />
         </div>
+        <Link href="/leaderboard" className="text-blue-600 hover:underline">
+          View Leaderboard →
+        </Link>
       </header>
 
       <section className="max-w-4xl mx-auto px-4 py-12 text-center">
