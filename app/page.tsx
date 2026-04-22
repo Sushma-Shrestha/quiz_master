@@ -1,8 +1,16 @@
+'use client'
+
 import Link from 'next/link'
+import { useState, useEffect } from 'react'
 import AuthButton from './components/AuthButton'
 import LeaderboardTable from './components/LeaderboardTable'
+import { createClient } from '@/lib/supabase/client'
 
 export default function Home() {
+  const [user, setUser] = useState<any>(null)  // ← ADD THIS
+  const [personalBest, setPersonalBest] = useState<{ml?: number, cs?: number}>({})  // ← ADD THIS
+  const supabase = createClient()
+
   const topics = [
     { 
       id: 'ml', 
@@ -20,6 +28,41 @@ export default function Home() {
     }
   ]
 
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+      if (session?.user) {
+        fetchPersonalBest()
+      }
+    })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      if (session?.user) {
+        fetchPersonalBest()
+      } else {
+        setPersonalBest({})
+      }
+    })
+
+    return () => subscription.unsubscribe()
+  }, [])
+
+  const fetchPersonalBest = async () => {
+    const response = await fetch('/api/leaderboard')
+    const data = await response.json()
+    
+    if (data.leaderboard) {
+      const best: any = {}
+      data.leaderboard.forEach((entry: any) => {
+        if (!best[entry.topic] || entry.score > best[entry.topic]) {
+          best[entry.topic] = entry.score
+        }
+      })
+      setPersonalBest(best)
+    }
+  }
+
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Header */}
@@ -31,6 +74,37 @@ export default function Home() {
           <AuthButton />
         </div>
       </header>
+
+      {user && (
+        <section className="max-w-4xl mx-auto px-4 pt-8">
+          <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="text-2xl">🏅</span>
+              <h3 className="text-xl font-bold text-gray-800">Your Personal Best</h3>
+            </div>
+            <div className="grid grid-cols-2 gap-6">
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-2xl">🤖</span>
+                  <span className="font-medium text-gray-700">Machine Learning</span>
+                </div>
+                <p className="text-3xl font-bold text-purple-600">
+                  {personalBest.ml || 0}<span className="text-sm text-gray-500 ml-1">/10</span>
+                </p>
+              </div>
+              <div className="bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-2xl">💻</span>
+                  <span className="font-medium text-gray-700">Computer Science</span>
+                </div>
+                <p className="text-3xl font-bold text-blue-600">
+                  {personalBest.cs || 0}<span className="text-sm text-gray-500 ml-1">/10</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Hero Section */}
       <section className="max-w-4xl mx-auto px-4 py-12 text-center">
