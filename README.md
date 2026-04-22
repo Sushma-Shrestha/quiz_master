@@ -16,6 +16,22 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Docker (optional)
+
+This repo includes a production-ready Docker build (using Next.js `output: "standalone"`) and Docker Compose configs.
+
+Create a local `.env` file (see `.env.example`) and then:
+
+```bash
+# Dev (hot reload)
+docker compose up --build
+
+# Prod-like
+docker compose -f docker-compose.prod.yml up --build
+```
+
+For publishing Docker images from GitHub Actions, set repository variables for `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (see `DEPLOYMENT.md`).
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
