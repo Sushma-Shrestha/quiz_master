@@ -177,7 +177,7 @@ export default function QuizPage() {
                       <button
                         onClick={saveScore}
                         disabled={!playerName.trim()}
-                        className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+                        className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition disabled:opacity-50 cursor-pointer"
                       >
                         Save Score
                       </button>
@@ -200,7 +200,7 @@ export default function QuizPage() {
                 </p>
                 <button
                   onClick={() => router.push('/')}
-                  className="text-blue-600 font-medium hover:underline"
+                  className="text-blue-600 font-medium hover:underline cursor-pointer"
                 >
                   Go to Home to Login
                 </button>
@@ -210,19 +210,19 @@ export default function QuizPage() {
             <div className="flex gap-3">
               <button
                 onClick={playAgain}
-                className="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium"
+                className="flex-1 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium cursor-pointer"
               >
                 Play Again
               </button>
               <button
                 onClick={() => router.push('/')}
-                className="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium"
+                className="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium cursor-pointer"
               >
                 Home
               </button>
               <button
                 onClick={() => router.push('/leaderboard')}
-                className="flex-1 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-medium"
+                className="flex-1 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-medium cursor-pointer"
               >
                 Leaderboard
               </button>

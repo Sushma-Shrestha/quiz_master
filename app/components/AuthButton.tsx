@@ -83,7 +83,7 @@ export default function AuthButton() {
         </span>
         <button
           onClick={handleLogout}
-          className="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition"
+          className="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition cursor-pointer"
         >
           Logout
         </button>
@@ -95,7 +95,7 @@ export default function AuthButton() {
     <>
       <button
         onClick={() => setShowModal(true)}
-        className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+        className="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition cursor-pointer"
       >
         Login / Sign Up
       </button>
@@ -130,7 +130,7 @@ export default function AuthButton() {
             <div className="flex gap-2 mb-6">
               <button
                 onClick={() => setIsLogin(true)}
-                className={`flex-1 py-2 text-sm font-medium rounded-lg transition ${
+                className={`flex-1 py-2 text-sm font-medium rounded-lg transition cursor-pointer ${
                   isLogin 
                     ? 'bg-blue-600 text-white' 
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -140,7 +140,7 @@ export default function AuthButton() {
               </button>
               <button
                 onClick={() => setIsLogin(false)}
-                className={`flex-1 py-2 text-sm font-medium rounded-lg transition ${
+                className={`flex-1 py-2 text-sm font-medium rounded-lg transition cursor-pointer ${
                   !isLogin 
                     ? 'bg-blue-600 text-white' 
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -195,7 +195,7 @@ export default function AuthButton() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-medium rounded-lg hover:from-blue-700 hover:to-purple-700 transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {loading ? (
                   <span className="flex items-center justify-center gap-2">
@@ -211,7 +211,7 @@ export default function AuthButton() {
               {isLogin ? "Don't have an account?" : "Already have an account?"}
               <button
                 onClick={switchMode}
-                className="ml-1 text-blue-600 hover:underline font-medium"
+                className="ml-1 text-blue-600 hover:underline font-medium cursor-pointer"
               >
                 {isLogin ? 'Sign Up' : 'Login'}
               </button>
