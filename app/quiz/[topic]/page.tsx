@@ -28,13 +28,12 @@ export default function QuizPage() {
   const [playerName, setPlayerName] = useState('')
   const [scoreSaved, setScoreSaved] = useState(false)
   const [user, setUser] = useState<any>(null)
-  const [hasExistingScore, setHasExistingScore] = useState(false)
   
   const supabase = createClient()
 
   const topicNames: Record<string, string> = {
-    math: 'Mathematics',
-    history: 'History'
+    ml: 'Machine Learning',
+    cs: 'Computer Science'
   }
 
   useEffect(() => {
@@ -42,7 +41,6 @@ export default function QuizPage() {
     const savedName = localStorage.getItem('quizPlayerName')
     if (savedName) {
       setPlayerName(savedName)
-      setHasExistingScore(true)
     }
     
     fetchQuestions()
@@ -125,10 +123,6 @@ export default function QuizPage() {
     fetchQuestions()
   }
 
-  const updatePlayerName = () => {
-    localStorage.setItem('quizPlayerName', playerName.trim())
-    setHasExistingScore(true)
-  }
 
   if (loading) {
     return (
@@ -246,7 +240,7 @@ export default function QuizPage() {
         <div className="flex justify-between items-center mb-6">
           <button
             onClick={() => router.push('/')}
-            className="text-gray-600 hover:text-gray-800 transition"
+            className="text-gray-600 hover:text-gray-800 transition cursor-pointer"
           >
             ← Back to Home
           </button>
