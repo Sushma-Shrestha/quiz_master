@@ -1,146 +1,143 @@
-'use client'
+"use client";
 
-import type { User } from '@supabase/supabase-js'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
-import QuizCard from '@/app/components/QuizCard'
-import Timer from '@/app/components/Timer'
-import { createClient } from '@/lib/supabase/client'
+import type { User } from "@supabase/supabase-js";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import QuizCard from "@/app/components/QuizCard";
+import Timer from "@/app/components/Timer";
+import { createClient } from "@/lib/supabase/client";
+import { getTopicName } from "@/lib/quiz/topics";
 
 interface Question {
-  id: number
-  question: string
-  options: string[]
-  correct_answer: string
-  topic: string
+  id: number;
+  question: string;
+  options: string[];
+  correct_answer: string;
+  topic: string;
 }
 
 export default function QuizPage() {
-  const params = useParams()
-  const router = useRouter()
-  const topic = params.topic as string
-  
-  const [questions, setQuestions] = useState<Question[]>([])
-  const [currentIndex, setCurrentIndex] = useState(0)
-  const [score, setScore] = useState(0)
-  const [quizFinished, setQuizFinished] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [timerKey, setTimerKey] = useState(0)
+  const params = useParams();
+  const router = useRouter();
+  const topic = params.topic as string;
+
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [quizFinished, setQuizFinished] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [timerKey, setTimerKey] = useState(0);
   const [playerName, setPlayerName] = useState(() => {
-    if (typeof window === 'undefined') return ''
-    return localStorage.getItem('quizPlayerName') ?? ''
-  })
-  const [scoreSaved, setScoreSaved] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
+    if (typeof window === "undefined") return "";
+    return localStorage.getItem("quizPlayerName") ?? "";
+  });
+  const [scoreSaved, setScoreSaved] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
 
-  const supabase = useMemo(() => createClient(), [])
-
-  const topicNames: Record<string, string> = {
-    ml: 'Machine Learning',
-    cs: 'Computer Science'
-  }
+  const supabase = useMemo(() => createClient(), []);
 
   const getCurrentUser = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser()
-    return user
-  }, [supabase])
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    return user;
+  }, [supabase]);
 
   const fetchQuestions = useCallback(async () => {
-    const response = await fetch(`/api/questions?topic=${topic}`)
-    const data: { questions?: Question[] } = await response.json()
+    const response = await fetch(`/api/questions?topic=${topic}`);
+    const data: { questions?: Question[] } = await response.json();
 
-    if (!data.questions) return []
-    return data.questions.sort(() => Math.random() - 0.5).slice(0, 10)
-  }, [topic])
+    if (!data.questions) return [];
+    return data.questions.sort(() => Math.random() - 0.5).slice(0, 10);
+  }, [topic]);
 
   useEffect(() => {
-    let cancelled = false
+    let cancelled = false;
 
     fetchQuestions()
       .then((nextQuestions) => {
-        if (cancelled) return
-        setQuestions(nextQuestions)
+        if (cancelled) return;
+        setQuestions(nextQuestions);
       })
       .finally(() => {
-        if (cancelled) return
-        setLoading(false)
-      })
+        if (cancelled) return;
+        setLoading(false);
+      });
 
     getCurrentUser().then((currentUser) => {
-      if (cancelled) return
-      setUser(currentUser)
-    })
+      if (cancelled) return;
+      setUser(currentUser);
+    });
 
     return () => {
-      cancelled = true
-    }
-  }, [fetchQuestions, getCurrentUser])
+      cancelled = true;
+    };
+  }, [fetchQuestions, getCurrentUser]);
+
+  const advance = useCallback(() => {
+    setCurrentIndex((prev) => {
+      if (prev < questions.length - 1) {
+        setTimerKey((k) => k + 1);
+        return prev + 1;
+      }
+      setQuizFinished(true);
+      return prev;
+    });
+  }, [questions.length]);
 
   const handleAnswer = (isCorrect: boolean) => {
     if (isCorrect) {
-      setScore(prev => prev + 1)
+      setScore((prev) => prev + 1);
     }
-
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex(prev => prev + 1)
-      setTimerKey(prev => prev + 1)
-    } else {
-      setQuizFinished(true)
-    }
-  }
+    advance();
+  };
 
   const handleTimeUp = () => {
-    if (currentIndex < questions.length - 1) {
-      setCurrentIndex(prev => prev + 1)
-      setTimerKey(prev => prev + 1)
-    } else {
-      setQuizFinished(true)
-    }
-  }
+    advance();
+  };
 
   const saveScore = async () => {
-    if (!user || !playerName.trim() || scoreSaved) return
+    if (!user || !playerName.trim() || scoreSaved) return;
 
     // Save player name to localStorage for future quizzes
-    localStorage.setItem('quizPlayerName', playerName.trim())
+    localStorage.setItem("quizPlayerName", playerName.trim());
 
-    const response = await fetch('/api/leaderboard', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+    const response = await fetch("/api/leaderboard", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         playerName: playerName.trim(),
         score,
-        topic
-      })
-    })
+        topic,
+      }),
+    });
 
-    const data = await response.json()
-    
+    const data = await response.json();
+
     if (data.success) {
-      setScoreSaved(true)
+      setScoreSaved(true);
     }
-  }
+  };
 
   const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setPlayerName(e.target.value)
-  }
+    setPlayerName(e.target.value);
+  };
 
   const playAgain = () => {
-    setCurrentIndex(0)
-    setScore(0)
-    setQuizFinished(false)
-    setTimerKey(prev => prev + 1)
-    setScoreSaved(false)
-    setLoading(true)
+    setCurrentIndex(0);
+    setScore(0);
+    setQuizFinished(false);
+    setTimerKey((prev) => prev + 1);
+    setScoreSaved(false);
+    setLoading(true);
     void fetchQuestions()
       .then((nextQuestions) => {
-        setQuestions(nextQuestions)
+        setQuestions(nextQuestions);
       })
       .finally(() => {
-        setLoading(false)
-      })
-  }
-
+        setLoading(false);
+      });
+  };
 
   if (loading) {
     return (
@@ -150,28 +147,57 @@ export default function QuizPage() {
           <p className="text-gray-600">Loading questions...</p>
         </div>
       </div>
-    )
+    );
+  }
+
+  if (questions.length === 0) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
+        <div className="max-w-2xl mx-auto">
+          <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100 text-center">
+            <div className="text-5xl mb-4">🧐</div>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">
+              No questions found
+            </h2>
+            <p className="text-gray-600 mb-6">
+              We don&apos;t have any questions for{" "}
+              <span className="font-medium">{getTopicName(topic)}</span> yet.
+            </p>
+            <button
+              onClick={() => router.push("/")}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium cursor-pointer"
+            >
+              Back to Home
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (quizFinished) {
-    const percentage = Math.round((score / questions.length) * 100)
-    
+    const percentage = Math.round((score / questions.length) * 100);
+
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-12 px-4">
         <div className="max-w-2xl mx-auto">
           <div className="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
             <div className="text-center mb-8">
               <div className="text-6xl mb-4">
-                {percentage >= 80 ? '🏆' : percentage >= 50 ? '👍' : '📚'}
+                {percentage >= 80 ? "🏆" : percentage >= 50 ? "👍" : "📚"}
               </div>
-              <h2 className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
-              <p className="text-gray-600">{topicNames[topic]} Quiz</p>
+              <h2 className="text-3xl font-bold text-gray-800 mb-2">
+                Quiz Complete!
+              </h2>
+              <p className="text-gray-600">{getTopicName(topic)} Quiz</p>
             </div>
 
             <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-6 mb-8">
               <div className="text-center">
                 <p className="text-sm text-gray-600 mb-2">Your Score</p>
-                <p className="text-5xl font-bold text-blue-600 mb-2">{score} / {questions.length}</p>
+                <p className="text-5xl font-bold text-blue-600 mb-2">
+                  {score} / {questions.length}
+                </p>
                 <p className="text-lg text-gray-700">{percentage}%</p>
               </div>
             </div>
@@ -217,7 +243,7 @@ export default function QuizPage() {
                   👤 Login to save your score and appear on the leaderboard!
                 </p>
                 <button
-                  onClick={() => router.push('/')}
+                  onClick={() => router.push("/")}
                   className="text-blue-600 font-medium hover:underline cursor-pointer"
                 >
                   Go to Home to Login
@@ -233,13 +259,13 @@ export default function QuizPage() {
                 Play Again
               </button>
               <button
-                onClick={() => router.push('/')}
+                onClick={() => router.push("/")}
                 className="flex-1 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium cursor-pointer"
               >
                 Home
               </button>
               <button
-                onClick={() => router.push('/leaderboard')}
+                onClick={() => router.push("/leaderboard")}
                 className="flex-1 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition font-medium cursor-pointer"
               >
                 Leaderboard
@@ -248,7 +274,7 @@ export default function QuizPage() {
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -257,14 +283,14 @@ export default function QuizPage() {
         {/* Header */}
         <div className="flex justify-between items-center mb-6">
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.push("/")}
             className="text-gray-600 hover:text-gray-800 transition cursor-pointer"
           >
             ← Back to Home
           </button>
           <div className="text-center">
             <span className="px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium">
-              {topicNames[topic]}
+              {getTopicName(topic)}
             </span>
           </div>
           <div className="w-20"></div>
@@ -280,11 +306,7 @@ export default function QuizPage() {
 
         {/* Timer */}
         <div className="bg-white rounded-xl shadow-md p-4 mb-6 border border-gray-100">
-          <Timer 
-            key={timerKey}
-            seconds={30} 
-            onTimeUp={handleTimeUp} 
-          />
+          <Timer key={timerKey} seconds={30} onTimeUp={handleTimeUp} />
         </div>
 
         {/* Quiz Card */}
@@ -298,5 +320,5 @@ export default function QuizPage() {
         />
       </div>
     </div>
-  )
+  );
 }
