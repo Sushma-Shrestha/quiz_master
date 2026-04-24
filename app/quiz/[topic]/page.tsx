@@ -1,6 +1,7 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import QuizCard from '@/app/components/QuizCard'
 import Timer from '@/app/components/Timer'
@@ -25,45 +26,55 @@ export default function QuizPage() {
   const [quizFinished, setQuizFinished] = useState(false)
   const [loading, setLoading] = useState(true)
   const [timerKey, setTimerKey] = useState(0)
-  const [playerName, setPlayerName] = useState('')
+  const [playerName, setPlayerName] = useState(() => {
+    if (typeof window === 'undefined') return ''
+    return localStorage.getItem('quizPlayerName') ?? ''
+  })
   const [scoreSaved, setScoreSaved] = useState(false)
-  const [user, setUser] = useState<any>(null)
-  
-  const supabase = createClient()
+  const [user, setUser] = useState<User | null>(null)
+
+  const supabase = useMemo(() => createClient(), [])
 
   const topicNames: Record<string, string> = {
     ml: 'Machine Learning',
     cs: 'Computer Science'
   }
 
-  useEffect(() => {
-    // Load saved player name from localStorage
-    const savedName = localStorage.getItem('quizPlayerName')
-    if (savedName) {
-      setPlayerName(savedName)
-    }
-    
-    fetchQuestions()
-    checkUser()
-  }, [])
-
-  const checkUser = async () => {
+  const getCurrentUser = useCallback(async () => {
     const { data: { user } } = await supabase.auth.getUser()
-    setUser(user)
-  }
+    return user
+  }, [supabase])
 
-  const fetchQuestions = async () => {
+  const fetchQuestions = useCallback(async () => {
     const response = await fetch(`/api/questions?topic=${topic}`)
-    const data = await response.json()
-    
-    if (data.questions) {
-      // Shuffle questions and take 10
-      const shuffled = data.questions.sort(() => Math.random() - 0.5).slice(0, 10)
-      setQuestions(shuffled)
+    const data: { questions?: Question[] } = await response.json()
+
+    if (!data.questions) return []
+    return data.questions.sort(() => Math.random() - 0.5).slice(0, 10)
+  }, [topic])
+
+  useEffect(() => {
+    let cancelled = false
+
+    fetchQuestions()
+      .then((nextQuestions) => {
+        if (cancelled) return
+        setQuestions(nextQuestions)
+      })
+      .finally(() => {
+        if (cancelled) return
+        setLoading(false)
+      })
+
+    getCurrentUser().then((currentUser) => {
+      if (cancelled) return
+      setUser(currentUser)
+    })
+
+    return () => {
+      cancelled = true
     }
-    
-    setLoading(false)
-  }
+  }, [fetchQuestions, getCurrentUser])
 
   const handleAnswer = (isCorrect: boolean) => {
     if (isCorrect) {
@@ -120,7 +131,14 @@ export default function QuizPage() {
     setQuizFinished(false)
     setTimerKey(prev => prev + 1)
     setScoreSaved(false)
-    fetchQuestions()
+    setLoading(true)
+    void fetchQuestions()
+      .then((nextQuestions) => {
+        setQuestions(nextQuestions)
+      })
+      .finally(() => {
+        setLoading(false)
+      })
   }
 
 
@@ -263,9 +281,9 @@ export default function QuizPage() {
         {/* Timer */}
         <div className="bg-white rounded-xl shadow-md p-4 mb-6 border border-gray-100">
           <Timer 
+            key={timerKey}
             seconds={30} 
             onTimeUp={handleTimeUp} 
-            resetKey={timerKey}
           />
         </div>
 

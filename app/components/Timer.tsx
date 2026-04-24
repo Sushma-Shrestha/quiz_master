@@ -5,15 +5,10 @@ import { useEffect, useState } from 'react'
 interface TimerProps {
   seconds: number
   onTimeUp: () => void
-  resetKey?: number
 }
 
-export default function Timer({ seconds, onTimeUp, resetKey }: TimerProps) {
-  const [timeLeft, setTimeLeft] = useState(seconds)
-
-  useEffect(() => {
-    setTimeLeft(seconds)
-  }, [seconds, resetKey])
+export default function Timer({ seconds, onTimeUp }: TimerProps) {
+  const [timeLeft, setTimeLeft] = useState(() => seconds)
 
   useEffect(() => {
     if (timeLeft <= 0) {

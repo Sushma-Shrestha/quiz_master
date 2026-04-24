@@ -1,17 +1,18 @@
 'use client'
 
 import { createClient } from '@/lib/supabase/client'
-import { useEffect, useState } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { useEffect, useMemo, useState } from 'react'
 
 export default function AuthButton() {
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [showModal, setShowModal] = useState(false)
   const [isLogin, setIsLogin] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -23,7 +24,7 @@ export default function AuthButton() {
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [supabase])
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,8 +52,8 @@ export default function AuthButton() {
       setEmail('')
       setPassword('')
       setError(null)
-    } catch (err: any) {
-      setError(err.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed.')
     } finally {
       setLoading(false)
     }

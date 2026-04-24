@@ -1,15 +1,18 @@
 'use client'
 
+import type { User } from '@supabase/supabase-js'
 import Link from 'next/link'
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import AuthButton from './components/AuthButton'
 import LeaderboardTable from './components/LeaderboardTable'
 import { createClient } from '@/lib/supabase/client'
 
 export default function Home() {
-  const [user, setUser] = useState<any>(null)  // ← ADD THIS
-  const [personalBest, setPersonalBest] = useState<{ml?: number, cs?: number}>({})  // ← ADD THIS
-  const supabase = createClient()
+  type PersonalBest = { ml?: number; cs?: number; [topic: string]: number | undefined }
+
+  const [user, setUser] = useState<User | null>(null)
+  const [personalBest, setPersonalBest] = useState<PersonalBest>({})
+  const supabase = useMemo(() => createClient(), [])
 
   const topics = [
     { 
@@ -28,40 +31,41 @@ export default function Home() {
     }
   ]
 
+  const fetchPersonalBest = useCallback(async () => {
+    const response = await fetch('/api/leaderboard')
+    const data: { leaderboard?: Array<{ topic: string; score: number }> } = await response.json()
+
+    if (data.leaderboard) {
+      const best: PersonalBest = {}
+      for (const entry of data.leaderboard) {
+        const previous = best[entry.topic] ?? -Infinity
+        if (entry.score > previous) {
+          best[entry.topic] = entry.score
+        }
+      }
+      setPersonalBest(best)
+    }
+  }, [])
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null)
       if (session?.user) {
-        fetchPersonalBest()
+        void fetchPersonalBest()
       }
     })
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null)
       if (session?.user) {
-        fetchPersonalBest()
+        void fetchPersonalBest()
       } else {
         setPersonalBest({})
       }
     })
 
     return () => subscription.unsubscribe()
-  }, [])
-
-  const fetchPersonalBest = async () => {
-    const response = await fetch('/api/leaderboard')
-    const data = await response.json()
-    
-    if (data.leaderboard) {
-      const best: any = {}
-      data.leaderboard.forEach((entry: any) => {
-        if (!best[entry.topic] || entry.score > best[entry.topic]) {
-          best[entry.topic] = entry.score
-        }
-      })
-      setPersonalBest(best)
-    }
-  }
+  }, [fetchPersonalBest, supabase])
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">

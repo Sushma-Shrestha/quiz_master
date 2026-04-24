@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { createClient } from '@/lib/supabase/client'
 
 interface LeaderboardEntry {
   id: number
@@ -19,28 +18,32 @@ interface LeaderboardTableProps {
 export default function LeaderboardTable({ topic, refreshKey }: LeaderboardTableProps) {
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [loading, setLoading] = useState(true)
-  const supabase = createClient()
 
   useEffect(() => {
-    fetchLeaderboard()
-  }, [topic, refreshKey])
+    let cancelled = false
 
-  const fetchLeaderboard = async () => {
-    setLoading(true)
-    
-    const url = topic 
-      ? `/api/leaderboard?topic=${topic}`
-      : '/api/leaderboard'
-    
-    const response = await fetch(url)
-    const data = await response.json()
-    
-    if (data.leaderboard) {
-      setEntries(data.leaderboard)
+    async function fetchLeaderboard() {
+      setLoading(true)
+      try {
+        const url = topic ? `/api/leaderboard?topic=${topic}` : '/api/leaderboard'
+        const response = await fetch(url)
+        const data: { leaderboard?: LeaderboardEntry[] } = await response.json()
+
+        if (!cancelled && data.leaderboard) {
+          setEntries(data.leaderboard)
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false)
+        }
+      }
     }
-    
-    setLoading(false)
-  }
+
+    void fetchLeaderboard()
+    return () => {
+      cancelled = true
+    }
+  }, [topic, refreshKey])
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
