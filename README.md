@@ -46,6 +46,13 @@ npm run build
 npm run start
 ```
 
+## Testing
+
+```bash
+npm test
+npm run test:coverage
+```
+
 ## Docker Commands
 
 This repo includes a production-ready Docker build (using Next.js `output: "standalone"`).
